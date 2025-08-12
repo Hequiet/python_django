@@ -1,0 +1,26 @@
+{%  extends 'shopapp/base.html' %}
+
+{% block title %}
+    Shop Index
+{% endblock %}
+
+{% block body %}
+    <h1>Дата</h1>
+    {% now "jS \o\f F" %}
+    <div>
+    <h1>Товары</h1>
+    {% if products %}
+        <ul>
+        {% for product in products %}
+            <li>
+            {{ product.name|title }} -
+            {{ product.price|floatformat:2}} руб.
+            (в наличии: {{ product.in_stock|yesno:"да,нет,не указано" }})
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+    <p>Нет доступных продуктов</p>
+    {% endif %}
+    </div>
+{% endblock %}

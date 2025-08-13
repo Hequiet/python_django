@@ -1,0 +1,21 @@
+{% extends 'shopapp/base.html' %}
+
+{% block title %}
+    {{ title }}
+{% endblock %}
+
+{% block body %}
+    <h1>Продукты:</h1>
+    <ul>
+    {%  for product in products %}
+        <li>
+            <strong>{{ product.name }}</strong> - {{ product.price }} руб.
+            <p>{{ product.description|truncatechars:20 }}</p>
+        </li>
+    {% empty %}
+        <li>
+        Продукты отсутствуют.
+        </li>
+    {% endfor %}
+    </ul>
+{% endblock %}

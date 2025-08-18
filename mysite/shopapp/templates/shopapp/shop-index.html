@@ -1,0 +1,18 @@
+{%  extends 'shopapp/base.html' %}
+
+{% block title %}
+    {{ title }}
+{% endblock %}
+
+{% block body %}
+    <h1>Список доступных ссылок</h1>
+    <div>
+    <ul>
+        {% for link in links %}
+            <li>
+            <a href="{{ link.url }}">{{ link.name }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+    </div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'shopapp/base.html' %}
+
+{% block title %}
+    {{ title }}
+{% endblock %}
+
+{% block body %}
+    <h1>{{ title }}</h1>
+    <ul>
+    {%  for order in orders %}
+        <li>
+            {{ order.user.get_full_name|default:order.user.username }}
+            заказал (
+            {% for product in order.products.all %}
+                {{ product.name }}, {{ product.price }} руб.
+            {% endfor %})
+            По адресу {{ order.delivery_address }}
+            ({{ order.created_at|date:"d.m.Y H:i" }})
+        </li>
+    {% empty %}
+        <li>
+        Продукты отсутствуют.
+        </li>
+    {% endfor %}
+    </ul>
+{% endblock %}

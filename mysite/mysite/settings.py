@@ -38,7 +38,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    "shopapp.apps.ShopappConfig"
+    "shopapp.apps.ShopappConfig",
+    "requestdataapp.apps.RequestdataappConfig",
 ]
 
 MIDDLEWARE = [
@@ -49,6 +50,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "requestdataapp.middlewares.ThrottlingMiddleware",
 ]
 
 ROOT_URLCONF = "mysite.urls"

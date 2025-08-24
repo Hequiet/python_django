@@ -4,7 +4,7 @@ from django.shortcuts import render
 
 REQUEST_LOG = {}
 
-RATE_PERIOD = 20
+RATE_PERIOD = 0
 
 class ThrottlingMiddleware:
     def __init__(self, get_response):

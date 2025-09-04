@@ -1,0 +1,174 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #f6f7f9;
+}
+
+* {
+        font-family: 'Roboto', sans-serif;
+      }
+
+h1 {
+    font-size: 38px;
+}
+
+h2  {
+    font-size: 36px;
+}
+
+header {
+    height: 100px;
+    padding: 0 40px;
+}
+
+header a {
+    color: black;
+    text-decoration: None;
+    margin-right: 30px;
+}
+
+header a:hover {
+    text-decoration: underline;
+}
+
+header > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.fixed-container {
+    max-width: 1000px;
+    height: 100%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.first-block {
+    height: 500px;
+
+}
+
+
+.services {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+
+}
+
+.services > div {
+    width: 200px;
+}
+
+.services img {
+    width: 150px;
+}
+
+.exemple {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+
+}
+
+.exemple > div {
+    width: 300px;
+}
+
+.exemple img {
+    width: 300px;
+    margin-bottom: 30px;
+}
+
+section {
+    padding: 40px;
+}
+
+.price-info {
+    background-color: #3f2aff;
+    color: white;
+}
+
+.light-button {
+    border: 1px solid black;
+    background-color: transparent;
+}
+
+.dark-button {
+    border: 1px solid #3f2aff;
+    background-color: #3f2aff;
+    color: white;
+}
+
+button {
+    padding: 10px 30px;
+    cursor: pointer;
+    border-radius: 5px;
+
+}
+.info {
+    width: 50%;
+}
+
+.links{
+    display: flex;
+    flex-direction: column;
+}
+
+.links a {
+    color: black;
+    text-decoration: None;
+}
+
+.links a:hover {
+    text-decoration: underline;
+}
+
+footer {
+    padding: 40px;
+}
+
+.info-foot {
+    display: flex;
+    justify-content: space-between;
+}
+.number {
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-right
+{
+    display: flex;
+    flex-direction: column;
+}
+.social {
+    margin-top: 20px;
+}
+
+.social img{
+    width: 20px;
+    height: 20px;
+    margin-left: 10px;
+}
+
+.popup-container {
+    background-color: #000000b3;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.popup {
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+    width: 300px;
+    height: 300px;
+    padding: 30px;
+    border-radius: 5px;
+}

@@ -1,7 +1,7 @@
 {% extends 'shopapp/base.html' %}
 
 {% block title %}
-    {{ title }}
+    Продукты
 {% endblock %}
 
 {% block body %}
@@ -9,7 +9,7 @@
     <ul>
     {%  for product in products %}
         <li>
-            <strong>{{ product.name }}</strong> - {{ product.price }} руб.
+            <strong><a href="{% url 'shopapp:product_details' pk=product.pk %}">{{ product.name }}</a></strong> - {{ product.price }} руб.
             <p>{{ product.description|truncatechars:20 }}</p>
             <p>Discount:{% firstof product.discount 'no discount' %}</p>
         </li>

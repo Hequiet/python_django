@@ -1,14 +1,14 @@
 {% extends 'shopapp/base.html' %}
 
 {% block title %}
-    {{ title }}
+    Заказы
 {% endblock %}
 
 {% block body %}
-    <h1>{{ title }}</h1>
+    <h1>Заказы:</h1>
     <ul>
     {%  for order in orders %}
-        <li>
+        <li><a href="{% url 'shopapp:order_details' pk=order.pk%}">{{ order.pk }}</a> -
             {{ order.user.get_full_name|default:order.user.username }}
             заказал (
             {% for product in order.products.all %}

@@ -1,0 +1,24 @@
+{% extends 'shopapp/base.html' %}
+
+{% block title %}
+	Инфо товара № {{ product.pk }}
+{% endblock %}
+
+{% block body %}
+	<h1>Продукт <strong>{{ product.name }}</strong></h1>
+    <div>
+        <div>Описание: {{ product.description }}</div>
+        <div>Цена: {{ product.price }}</div>
+        <div>Скидка: {{ product.discount }}</div>
+        <div>Архивирован: {{ product.archived }}</div>
+    </div>
+    <div>
+        <a href="{% url 'shopapp:product_update' pk=product.pk %}">Обновить товар</a>
+    </div>
+    <div>
+        <a href="{% url 'shopapp:product_delete' pk=product.pk%}">Удалить товар</a>
+    </div>
+    <div>
+        <a href="{% url 'shopapp:product_list' %}">Вернуться к продуктам</a>
+    </div>
+{% endblock %}

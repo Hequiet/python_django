@@ -36,6 +36,7 @@ def set_session_view(request: HttpRequest) -> HttpResponse:
     return HttpResponse('Session set')
 
 
+
 def get_session_view(request: HttpRequest) -> HttpResponse:
     value = request.session.get("foobar", "default value")
     return HttpResponse(f'Session value {value}')

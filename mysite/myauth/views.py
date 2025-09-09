@@ -31,6 +31,7 @@ def get_cookie_view(request: HttpRequest) -> HttpResponse:
     return HttpResponse(f'Cookie value:{value}')
 
 
+
 def set_session_view(request: HttpRequest) -> HttpResponse:
     request.session["foobar"] = "spameggs"
     return HttpResponse('Session set')

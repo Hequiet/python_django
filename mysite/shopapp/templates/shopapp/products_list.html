@@ -12,6 +12,7 @@
             <strong><a href="{% url 'shopapp:product_details' pk=product.pk %}">{{ product.name }}</a></strong> - {{ product.price }} руб.
             <p>{{ product.description|truncatechars:20 }}</p>
             <p>Discount:{% firstof product.discount 'no discount' %}</p>
+            <p>Created by: {{ product.created_by }}</p>
         </li>
     {% empty %}
         <li>
@@ -20,8 +21,10 @@
     {% endfor %}
     </ul>
     <div>
-    <a href="{% url 'shopapp:product_create' %}">
-        >Create a new product
-    </a>
+    {% if perms.shopapp.add_product %}
+        <a href="{% url 'shopapp:product_create' %}">
+            >Create a new product
+        </a>
+    {% endif %}
     </div>
 {% endblock %}

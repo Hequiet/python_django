@@ -23,6 +23,7 @@ class ShopIndexView(View):
         }
         return render(request, 'shopapp/shop-index.html', context=context)
 
+
 class ProductListView(ListView):
     template_name = 'shopapp/products_list.html'
     queryset = Product.objects.filter(archived=False)
@@ -34,14 +35,17 @@ class CreateProductView(PermissionRequiredMixin, CreateView):
     model = Product
     fields = 'name', 'description', 'price', 'discount'
     success_url = reverse_lazy('shopapp:product_list')
+
     def form_valid(self, form):
         form.instance.created_by = self.request.user
         return super().form_valid(form)
+
 
 class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Product
     fields = 'name', 'description', 'price', 'discount'
     template_name_suffix = '_update_form'
+
     def get_success_url(self):
         return reverse('shopapp:product_details', kwargs={'pk': self.object.pk})
 
@@ -56,6 +60,7 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 class ProductDeleteView(DeleteView):
     model = Product
     success_url = reverse_lazy('shopapp:product_list')
+
     def form_valid(self, form):
         success_url = self.get_success_url()
         self.object.archived = True
@@ -68,15 +73,18 @@ class ProductDetailView(DetailView):
     model = Product
     context_object_name = 'product'
 
+
 class OrderListView(LoginRequiredMixin, ListView):
     template_name = 'shopapp/order_list.html'
     model = Order
     context_object_name = 'orders'
 
+
 class OrderCreateView(CreateView):
     model = Order
     fields = "delivery_address", "promocode", "user", "products"
     success_url = reverse_lazy('shopapp:orders_list')
+
 
 class OrderDetailView(PermissionRequiredMixin, DetailView):
     permission_required = 'shopapp.view_order'
@@ -84,14 +92,16 @@ class OrderDetailView(PermissionRequiredMixin, DetailView):
     model = Order
     context_object_name = 'order'
 
+
 class OrderUpdateView(UpdateView):
     model = Order
     fields = 'delivery_address', 'promocode', 'user', 'products'
     template_name_suffix = '_update_form'
+
     def get_success_url(self):
         return reverse('shopapp:order_details', kwargs={'pk': self.object.pk})
+
 
 class OrderDeleteView(DeleteView):
     model = Order
     success_url = reverse_lazy('shopapp:orders_list')
-

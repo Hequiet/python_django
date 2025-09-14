@@ -2,7 +2,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render, redirect, reverse, get_object_or_404
 from django.urls import reverse_lazy
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin
 from django.views import View
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView
 
@@ -38,25 +38,19 @@ class CreateProductView(PermissionRequiredMixin, CreateView):
         form.instance.created_by = self.request.user
         return super().form_valid(form)
 
-class ProductUpdateView(UpdateView):
+class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Product
     fields = 'name', 'description', 'price', 'discount'
     template_name_suffix = '_update_form'
     def get_success_url(self):
         return reverse('shopapp:product_details', kwargs={'pk': self.object.pk})
 
-    def dispatch(self, request, *args, **kwargs):
+    def test_func(self):
         obj = self.get_object()
-        user = request.user
+        user = self.request.user
         if user.is_superuser:
-            return super().dispatch(request, *args, **kwargs)
-        if not (obj.created_by == user and user.has_perm('shopapp.change_product')):
-            raise PermissionDenied(
-                f"Вы можете редактировать только свои продукты, "
-                "и только если у вас есть соответствующее разрешение."
-
-            )
-        return super().dispatch(request, *args, **kwargs)
+            return True
+        return obj.created_by == user and user.has_perm('shopapp.change_product')
 
 
 class ProductDeleteView(DeleteView):

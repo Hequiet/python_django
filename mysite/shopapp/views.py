@@ -1,11 +1,13 @@
+from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render, redirect, reverse, get_object_or_404
 from django.urls import reverse_lazy
-
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin
 from django.views import View
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView
-from shopapp.forms import OrderForm
+
 from shopapp.models import Product, Order
+
 
 class ShopIndexView(View):
     def get(self, request):
@@ -21,26 +23,44 @@ class ShopIndexView(View):
         }
         return render(request, 'shopapp/shop-index.html', context=context)
 
+
 class ProductListView(ListView):
     template_name = 'shopapp/products_list.html'
     queryset = Product.objects.filter(archived=False)
     context_object_name = 'products'
 
-class CreateProductView(CreateView):
+
+class CreateProductView(PermissionRequiredMixin, CreateView):
+    permission_required = ('shopapp.add_product')
     model = Product
     fields = 'name', 'description', 'price', 'discount'
     success_url = reverse_lazy('shopapp:product_list')
 
-class ProductUpdateView(UpdateView):
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        return super().form_valid(form)
+
+
+class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Product
     fields = 'name', 'description', 'price', 'discount'
     template_name_suffix = '_update_form'
+
     def get_success_url(self):
         return reverse('shopapp:product_details', kwargs={'pk': self.object.pk})
+
+    def test_func(self):
+        obj = self.get_object()
+        user = self.request.user
+        if user.is_superuser:
+            return True
+        return obj.created_by == user and user.has_perm('shopapp.change_product')
+
 
 class ProductDeleteView(DeleteView):
     model = Product
     success_url = reverse_lazy('shopapp:product_list')
+
     def form_valid(self, form):
         success_url = self.get_success_url()
         self.object.archived = True
@@ -53,29 +73,35 @@ class ProductDetailView(DetailView):
     model = Product
     context_object_name = 'product'
 
-class OrderListView(ListView):
+
+class OrderListView(LoginRequiredMixin, ListView):
     template_name = 'shopapp/order_list.html'
     model = Order
     context_object_name = 'orders'
+
 
 class OrderCreateView(CreateView):
     model = Order
     fields = "delivery_address", "promocode", "user", "products"
     success_url = reverse_lazy('shopapp:orders_list')
 
-class OrderDetailView(DetailView):
+
+class OrderDetailView(PermissionRequiredMixin, DetailView):
+    permission_required = 'shopapp.view_order'
     template_name = 'shopapp/order-detail.html'
     model = Order
     context_object_name = 'order'
+
 
 class OrderUpdateView(UpdateView):
     model = Order
     fields = 'delivery_address', 'promocode', 'user', 'products'
     template_name_suffix = '_update_form'
+
     def get_success_url(self):
         return reverse('shopapp:order_details', kwargs={'pk': self.object.pk})
+
 
 class OrderDeleteView(DeleteView):
     model = Order
     success_url = reverse_lazy('shopapp:orders_list')
-

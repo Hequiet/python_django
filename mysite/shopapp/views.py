@@ -1,8 +1,10 @@
+from django.contrib.auth.decorators import user_passes_test
 from django.core.exceptions import PermissionDenied
-from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render, redirect, reverse, get_object_or_404
 from django.urls import reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin
+from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView
 
@@ -74,6 +76,22 @@ class ProductDetailView(DetailView):
     context_object_name = 'product'
 
 
+class ProductsDataExportView(View):
+    def get(self, request) -> JsonResponse:
+        products = Product.objects.order_by("pk").all()
+        products_data = [
+            {
+                "pk": product.pk,
+                "name": product.name,
+                "price": product.price,
+                "archived": product.archived,
+
+            }
+            for product in products
+        ]
+        return JsonResponse({"products": products_data})
+
+
 class OrderListView(LoginRequiredMixin, ListView):
     template_name = 'shopapp/order_list.html'
     model = Order
@@ -105,3 +123,20 @@ class OrderUpdateView(UpdateView):
 class OrderDeleteView(DeleteView):
     model = Order
     success_url = reverse_lazy('shopapp:orders_list')
+
+
+# @method_decorator(user_passes_test(lambda u: u.is_staff), name='dispatch')
+class OrdersDataExportView(View):
+    def get(self, request) -> JsonResponse:
+        orders = Order.objects.order_by("pk").all()
+        orders_data = [
+            {"pk": order.pk,
+             "delivery_address": order.delivery_address,
+             "promocode": order.promocode,
+             "products": list(order.products.all()),
+             "user_id": order.user_id,
+             }
+            for order in orders
+        ]
+        return JsonResponse({"orders": orders_data})
+

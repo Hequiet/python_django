@@ -125,7 +125,7 @@ class OrderDeleteView(DeleteView):
     success_url = reverse_lazy('shopapp:orders_list')
 
 
-# @method_decorator(user_passes_test(lambda u: u.is_staff), name='dispatch')
+@method_decorator(user_passes_test(lambda u: u.is_staff), name='dispatch')
 class OrdersDataExportView(View):
     def get(self, request) -> JsonResponse:
         orders = Order.objects.order_by("pk").all()
@@ -133,10 +133,9 @@ class OrdersDataExportView(View):
             {"pk": order.pk,
              "delivery_address": order.delivery_address,
              "promocode": order.promocode,
-             "products": list(order.products.all()),
+             "products": [product.id for product in order.products.all()],
              "user_id": order.user_id,
              }
             for order in orders
         ]
         return JsonResponse({"orders": orders_data})
-

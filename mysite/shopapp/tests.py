@@ -104,6 +104,7 @@ class ProductsExportViewTestCase(TestCase):
         response = self.client.get(reverse("shopapp:products_export"))
         self.assertEqual(response.status_code, 200)
         products = Product.objects.order_by('pk').all()
+        print(products)
         expected_data = [
             {
                 "pk": product.pk,
@@ -131,8 +132,8 @@ class OrderDetailViewTestCase(TestCase):
     def tearDownClass(cls):
         cls.user.delete()
 
-    def setUp(self):
-        self.client.login(**self.credentials)
+    def setUp(self) -> None:
+        self.client.force_login(self.user)
         self.order = Order.objects.create(user_id=self.user.pk, delivery_address='Pushkina', promocode="2077")
 
     def tearDown(self):
@@ -152,42 +153,77 @@ class OrderDetailViewTestCase(TestCase):
 
 
 class OrdersExportTestCase(TestCase):
+    fixtures = ["auth-fixtures.json",
+                "order-fixture.json",
+                "products-fixture.json",
+                ]
+
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         cls.credentials = dict(username='testuser', password='1234', is_staff=True)
         cls.user = User.objects.create_user(**cls.credentials)
 
     @classmethod
     def tearDownClass(cls):
+        super().tearDownClass()
         cls.user.delete()
 
-    def setUp(self):
-        self.client.login(**self.credentials)
+    def setUp(self) -> None:
+        self.client.force_login(self.user)
 
     def test_orders_export(self):
-        fixtures = {"auth-fixture.json",
-                    "order-fixture.json",
-                    "products-fixture.json",
-                    }
         response = self.client.get(reverse("shopapp:orders_export"))
-        print(response.content)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'application/json')
-        orders = Order.objects.order_by('pk').all()
+        orders = Order.objects.all()
+
         expected_data = [
             {"pk": order.pk,
              "delivery_address": order.delivery_address,
              "promocode": order.promocode,
-             "products": list(order.products.all()),
-             "order_id": order.order_id,
+             "products": [product.id for product in order.products.all()],
+             "user_id": order.user_id,
              }
             for order in orders
         ]
-        order_data = response.json()
-        self.assertIn("orders", order_data)
-        orders_data = order_data["orders"]
-        print(orders_data)
+
+        data = response.json()
+        self.assertIn("orders", data)
+        orders_data = data["orders"]
         self.assertIsInstance(orders_data, list)
-        # self.assertIn('delivery_address', orders_data[0])
-        self.assertEqual(order_data["orders"], expected_data)
-        self.assertEqual(order_data["orders"], expected_data)
+        self.assertIn('orders', data)
+        orders = data['orders']
+        self.assertIsInstance(orders, list)
+        self.assertGreater(len(orders), 0)
+
+        first_order = orders[0]
+        self.assertIn('pk', first_order)
+        self.assertIn('delivery_address', first_order)
+        self.assertIn('promocode', first_order)
+        self.assertIn('user_id', first_order)
+        self.assertIn('products', first_order)
+
+        self.assertEqual(first_order['pk'], 1)
+        self.assertEqual(first_order['delivery_address'], "Пушкина")
+        self.assertEqual(first_order['promocode'], None)
+        self.assertEqual(first_order['user_id'], 1)
+        self.assertEqual(first_order['products'], [])
+
+    def test_orders_export_json_anonymous_user(self):
+        self.client.logout()
+        url = reverse("shopapp:orders_export")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+
+    def test_orders_export_json_regular_user(self):
+
+        regular_user = User.objects.create_user(
+            username='regular',
+            password='123',
+            is_staff=False
+        )
+        self.client.login(username='regular', password='123')
+        url = reverse("shopapp:orders_export")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)

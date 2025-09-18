@@ -1,5 +1,3 @@
-import json
-
 from django.conf import settings
 from django.contrib.auth.models import User, Permission
 from django.test import TestCase
@@ -17,10 +15,18 @@ class AddTwoNumbers(TestCase):
         self.assertEqual(result, 5)
 
 
-class ProductCreatViewTestCase(TestCase):
+class ProductCreateViewTestCase(TestCase):
     def setUp(self):
         self.product_name = ''.join(choices(ascii_letters, k=10))
         Product.objects.filter(name=self.product_name).delete()
+        self.user = User.objects.create_user(username='testuser', password='1234')
+        permission = Permission.objects.get(
+            codename='add_product'
+        )
+
+        self.user.user_permissions.add(permission)
+        self.client.login(username='testuser', password='1234')
+
 
     def test_create_product(self):
         response = self.client.post(
@@ -38,10 +44,12 @@ class ProductCreatViewTestCase(TestCase):
 class ProductDetailsViewTestCase(TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.product = Product.objects.create(name="Best product")
+        cls.user = User.objects.create_user(username='testuser', password='1234')
+        cls.product = Product.objects.create(name="Best product", created_by=cls.user)
 
     @classmethod
     def tearDownClass(cls):
+        cls.user.delete()
         cls.product.delete()
 
     def test_get_product(self):
@@ -104,7 +112,6 @@ class ProductsExportViewTestCase(TestCase):
         response = self.client.get(reverse("shopapp:products_export"))
         self.assertEqual(response.status_code, 200)
         products = Product.objects.order_by('pk').all()
-        print(products)
         expected_data = [
             {
                 "pk": product.pk,

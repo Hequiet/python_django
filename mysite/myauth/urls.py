@@ -7,6 +7,7 @@ from .views import (get_cookie_view,
                     get_session_view,
                     AboutMeView,
                     RegisterView,
+                    FooBarView
                     )
 
 app_name = "myauth"
@@ -16,7 +17,7 @@ urlpatterns = [
         redirect_authenticated_user=True,
     ),
          name="login"),
-    path("logout/", LogoutView.as_view(next_page="myauth:login", http_method_names=['get', 'post']),
+    path("logout/", LogoutView.as_view(next_page="myauth:login"),
          name="logout"),
     path("about-me/", AboutMeView.as_view(), name="about-me"),
     path("register/", RegisterView.as_view(), name="register"),
@@ -24,5 +25,5 @@ urlpatterns = [
     path('cookie/set/', set_cookie_view, name='cookie_set'),
     path('session/get/', get_session_view, name='session_get'),
     path('session/set/', set_session_view, name='session_set'),
-
+    path('foo-bar/', FooBarView.as_view(), name='foo_bar'),
 ]

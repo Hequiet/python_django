@@ -200,28 +200,16 @@ class OrdersExportTestCase(TestCase):
         orders_data = data["orders"]
         self.assertIsInstance(orders_data, list)
         self.assertIn('orders', data)
-        orders = data['orders']
-        self.assertIsInstance(orders, list)
-        self.assertGreater(len(orders), 0)
+        self.assertGreater(len(orders_data), 0)
 
-        first_order = orders[0]
-        self.assertIn('pk', first_order)
-        self.assertIn('delivery_address', first_order)
-        self.assertIn('promocode', first_order)
-        self.assertIn('user_id', first_order)
-        self.assertIn('products', first_order)
+        self.assertEqual(orders_data, expected_data)
 
-        self.assertEqual(first_order['pk'], 1)
-        self.assertEqual(first_order['delivery_address'], "Пушкина")
-        self.assertEqual(first_order['promocode'], None)
-        self.assertEqual(first_order['user_id'], 1)
-        self.assertEqual(first_order['products'], [])
 
     def test_orders_export_json_anonymous_user(self):
         self.client.logout()
         url = reverse("shopapp:orders_export")
         response = self.client.get(url)
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 403)
 
     def test_orders_export_json_regular_user(self):
 
@@ -233,4 +221,4 @@ class OrdersExportTestCase(TestCase):
         self.client.login(username='regular', password='123')
         url = reverse("shopapp:orders_export")
         response = self.client.get(url)
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 403)

@@ -17,7 +17,7 @@ urlpatterns = [
         redirect_authenticated_user=True,
     ),
          name="login"),
-    path("logout/", LogoutView.as_view(next_page="myauth:login", http_method_names=['get', 'post']),
+    path("logout/", LogoutView.as_view(next_page="myauth:login"),
          name="logout"),
     path("about-me/", AboutMeView.as_view(), name="about-me"),
     path("register/", RegisterView.as_view(), name="register"),

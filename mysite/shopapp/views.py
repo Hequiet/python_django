@@ -1,4 +1,3 @@
-from django.contrib.auth.decorators import user_passes_test
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render, redirect, reverse, get_object_or_404
@@ -125,8 +124,11 @@ class OrderDeleteView(DeleteView):
     success_url = reverse_lazy('shopapp:orders_list')
 
 
-@method_decorator(user_passes_test(lambda u: u.is_staff), name='dispatch')
-class OrdersDataExportView(View):
+class OrdersDataExportView(UserPassesTestMixin, View):
+    raise_exception = True
+    def test_func(self):
+        return self.request.user.is_staff
+
     def get(self, request) -> JsonResponse:
         orders = Order.objects.order_by("pk").all()
         orders_data = [

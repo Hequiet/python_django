@@ -2,11 +2,14 @@ from django.contrib import admin
 from django.db.models import QuerySet
 from django.http import HttpRequest
 
-from .models import Product, Order
+from .models import Product, Order, ProductImage
 
 
 class OrderInline(admin.TabularInline):
     model = Product.orders.through
+
+class ProductInline(admin.StackedInline):
+    model = ProductImage
 
 @admin.action(description="Архивировать запись")
 def mark_archived(modeladmin: admin.ModelAdmin, request: HttpRequest,
@@ -27,6 +30,7 @@ class ProductAdmin(admin.ModelAdmin):
                ]
     inlines = [
         OrderInline,
+        ProductInline,
     ]
     list_display = ("pk", "name", "price", "description_short", "discount",
                     "archived")
@@ -43,7 +47,10 @@ class ProductAdmin(admin.ModelAdmin):
             "fields": ("archived",),
             "classes": ("collapse",),
             "description": "Доп. опция. Архивирует запись"
-        })
+        }),
+        ("Изображения", {
+            "fields": ("preview", )
+        }),
     ]
 
     def description_short(self, obj: Product) -> str:

@@ -1,3 +1,5 @@
+from itertools import product
+
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render, redirect, reverse, get_object_or_404
@@ -7,7 +9,8 @@ from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView
 
-from shopapp.models import Product, Order
+from .forms import FileFieldForm
+from shopapp.models import Product, Order, ProductImage
 
 
 class ShopIndexView(View):
@@ -34,7 +37,7 @@ class ProductListView(ListView):
 class CreateProductView(PermissionRequiredMixin, CreateView):
     permission_required = ('shopapp.add_product')
     model = Product
-    fields = 'name', 'description', 'price', 'discount'
+    fields = 'name', 'description', 'price', 'discount', 'preview'
     success_url = reverse_lazy('shopapp:product_list')
 
     def form_valid(self, form):
@@ -44,8 +47,8 @@ class CreateProductView(PermissionRequiredMixin, CreateView):
 
 class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Product
-    fields = 'name', 'description', 'price', 'discount'
     template_name_suffix = '_update_form'
+    form_class = FileFieldForm
 
     def get_success_url(self):
         return reverse('shopapp:product_details', kwargs={'pk': self.object.pk})
@@ -57,6 +60,14 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
             return True
         return obj.created_by == user and user.has_perm('shopapp.change_product')
 
+    def form_valid(self, form):
+        files = form.cleaned_data["file_field"]
+        for f in files:
+            ProductImage.objects.create(
+                product=self.object,
+                image=f,
+            )
+        return super().form_valid(form)
 
 class ProductDeleteView(DeleteView):
     model = Product
@@ -71,7 +82,7 @@ class ProductDeleteView(DeleteView):
 
 class ProductDetailView(DetailView):
     template_name = 'shopapp/product-details.html'
-    model = Product
+    queryset = Product.objects.prefetch_related('images')
     context_object_name = 'product'
 
 

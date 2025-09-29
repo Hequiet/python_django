@@ -14,8 +14,14 @@ from .forms import UserAndProfileForm
 from .models import Profile
 
 
-class AboutMeView(TemplateView):
+class AboutMeView(LoginRequiredMixin, UpdateView):
+    model = Profile
+    fields = ['avatar']
     template_name = 'myauth/about-me.html'
+    success_url = '/accounts/about-me/'
+
+    def get_object(self, queryset=None):
+        return self.request.user.profile
 
 
 def user_detail_view(request, pk):

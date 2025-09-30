@@ -7,24 +7,28 @@
 {% block body %}
     <h1>Продукты:</h1>
     <ul>
-    {%  for product in products %}
-        <li>
-            <strong><a href="{% url 'shopapp:product_details' pk=product.pk %}">{{ product.name }}</a></strong> - {{ product.price }} руб.
-            <p>{{ product.description|truncatechars:20 }}</p>
-            <p>Discount:{% firstof product.discount 'no discount' %}</p>
-            <p>Created by: {{ product.created_by }}</p>
-        </li>
-    {% empty %}
-        <li>
-        Продукты отсутствуют.
-        </li>
-    {% endfor %}
+        {% for product in products %}
+            <li>
+                <strong><a href="{% url 'shopapp:product_details' pk=product.pk %}">{{ product.name }}</a></strong>
+                - {{ product.price }} руб.
+                <p>{{ product.description|truncatechars:20 }}</p>
+                <p>Discount:{% firstof product.discount 'no discount' %}</p>
+                <p>Created by: {{ product.created_by }}</p>
+                {% if product.preview %}
+                    <img src="{{ product.preview.url }}" alt="{{ product.preview.name }}">
+                {% endif %}
+            </li>
+        {% empty %}
+            <li>
+                Продукты отсутствуют.
+            </li>
+        {% endfor %}
     </ul>
     <div>
-    {% if perms.shopapp.add_product %}
-        <a href="{% url 'shopapp:product_create' %}">
-            >Create a new product
-        </a>
-    {% endif %}
+        {% if perms.shopapp.add_product %}
+            <a href="{% url 'shopapp:product_create' %}">
+                >Create a new product
+            </a>
+        {% endif %}
     </div>
 {% endblock %}

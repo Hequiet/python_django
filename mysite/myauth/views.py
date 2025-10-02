@@ -9,9 +9,23 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login
 from django.urls import reverse, reverse_lazy
 from django.views.generic import View, TemplateView, CreateView, UpdateView, ListView
+from django.utils.translation import gettext_lazy as _,ngettext
 
 from .forms import UserAndProfileForm
 from .models import Profile
+
+
+class HelloView(View):
+    welcome_massage = _("welcome hello world")
+    def get(self, request):
+        items_str = request.GET.get('items') or 0
+        items = int(items_str)
+        products_line = ngettext("one product",
+                                 "{count} products", items)
+        products_line = products_line.format(count=items)
+        return HttpResponse(f"<h1>{self.welcome_massage}</h1>"
+                            f"<h2>{products_line}</h2>")
+
 
 
 class AboutMeView(UpdateView):

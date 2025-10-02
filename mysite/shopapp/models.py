@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 def product_preview_directory_path(instance: "Product", filename: str) -> str:
     return "products/product_{pk}/preview/{filename}".format(
@@ -7,15 +8,18 @@ def product_preview_directory_path(instance: "Product", filename: str) -> str:
     )
 
 class Product(models.Model):
-    name = models.CharField(max_length=100)
-    description = models.TextField(null=False, blank=True)
-    price = models.DecimalField(default=0, max_digits=8, decimal_places=2)
-    discount = models.SmallIntegerField(default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
-    archived = models.BooleanField(default=False)
-    created_by = models.ForeignKey(User, on_delete=models.CASCADE)
-    preview = models.ImageField(null=True, blank=True, upload_to=product_preview_directory_path)
+    name = models.CharField(max_length=100, verbose_name=_("Product name"))
+    description = models.TextField(null=False, blank=True, verbose_name=_("Product description"))
+    price = models.DecimalField(default=0, max_digits=8, decimal_places=2, verbose_name=_("Product price"))
+    discount = models.SmallIntegerField(default=0, verbose_name=_("Product discount"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Product created"))
+    archived = models.BooleanField(default=False, verbose_name=_("Product archived"))
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name=_("Product created by"))
+    preview = models.ImageField(null=True, blank=True, upload_to=product_preview_directory_path, verbose_name=_("Product preview"))
 
+    class Meta:
+        verbose_name = _("Product")
+        verbose_name_plural = _("Products")
 
     def __str__(self):
         return f"Product(pk={self.pk}, name={self.name})"
@@ -31,12 +35,16 @@ class ProductImage(models.Model):
     description = models.CharField(max_length=200, null=False, blank=True)
 
 class Order(models.Model):
-    delivery_address = models.TextField(null=True, blank=True)
-    promocode = models.CharField(max_length=20, null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    user = models.ForeignKey(User, on_delete=models.PROTECT)
-    products = models.ManyToManyField(Product, related_name='orders')
-    receipt = models.FileField(null=True, upload_to='order/receipts')
+    delivery_address = models.TextField(null=True, blank=True, verbose_name=_("Delivery address"))
+    promocode = models.CharField(max_length=20, null=True, blank=True, verbose_name=_("Promocode"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Order created"))
+    user = models.ForeignKey(User, on_delete=models.PROTECT, verbose_name=_("Order user"))
+    products = models.ManyToManyField(Product, related_name='orders', verbose_name=_("Order products"))
+    receipt = models.FileField(null=True, upload_to='order/receipts', verbose_name=_("Receipt"))
+
+    class Meta:
+        verbose_name = _("Order")
+        verbose_name_plural = _("Orders")
 
     def __str__(self):
         return f"Order(pk={self.pk})"

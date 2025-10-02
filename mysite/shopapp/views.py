@@ -23,7 +23,8 @@ class ShopIndexView(View):
         context = {
             'title': 'Главная страница',
             'links': links_list,
-            'products': products
+            'products': products,
+            'items': 1,
         }
         return render(request, 'shopapp/shop-index.html', context=context)
 

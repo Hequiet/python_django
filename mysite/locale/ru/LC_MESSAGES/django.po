@@ -137,15 +137,6 @@ msgid "Images"
 msgstr "Изображения"
 
 #: shopapp/templates/shopapp/product-details.html:19
-#, fuzzy, python-format
-#| msgid ""
-#| "\n"
-#| "            One image\n"
-#| "            "
-#| msgid_plural ""
-#| "\n"
-#| "            %(image_count)s images\n"
-#| "        "
 msgid ""
 "\n"
 "                One image\n"

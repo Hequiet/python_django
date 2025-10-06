@@ -1,16 +1,55 @@
-from itertools import product
-
-from django.core.exceptions import PermissionDenied
-from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
-from django.shortcuts import render, redirect, reverse, get_object_or_404
+from django.http import HttpResponseRedirect, JsonResponse
+from django.shortcuts import render, reverse
 from django.urls import reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin
-from django.utils.decorators import method_decorator
+
 from django.views import View
-from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from rest_framework.viewsets import ModelViewSet
+from rest_framework.filters import SearchFilter, OrderingFilter
+from django_filters.rest_framework import DjangoFilterBackend
 
 from .forms import FileFieldForm
 from shopapp.models import Product, Order, ProductImage
+from .serializers import ProductSerializer, OrderSerializer
+
+
+class ProductViewSet(ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    filter_backends = (SearchFilter,
+                       DjangoFilterBackend,
+                       OrderingFilter,)
+    search_fields = ('name', 'description')
+    filterset_fields = [
+        "name",
+        "description",
+        "price",
+        "discount",
+        "archived"
+    ]
+    ordering_fields = ['name',
+                       'description',
+                       'price',
+                       'discount',
+                       ]
+
+
+class OrderViewSet(ModelViewSet):
+    queryset = Order.objects.all()
+    serializer_class = OrderSerializer
+    filter_backends = (SearchFilter,
+                       DjangoFilterBackend,
+                       OrderingFilter,
+                       )
+    search_fields = ("delivery_address", "promocode")
+    filterset_fields = [
+        "delivery_address",
+        "promocode",
+        "created_at",
+        "user_id",
+    ]
+    ordering_fields = ['user_id', 'created_at', ]
 
 
 class ShopIndexView(View):
@@ -69,6 +108,7 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
                 image=f,
             )
         return super().form_valid(form)
+
 
 class ProductDeleteView(DeleteView):
     model = Product
@@ -138,6 +178,7 @@ class OrderDeleteView(DeleteView):
 
 class OrdersDataExportView(UserPassesTestMixin, View):
     raise_exception = True
+
     def test_func(self):
         return self.request.user.is_staff
 
@@ -153,4 +194,3 @@ class OrdersDataExportView(UserPassesTestMixin, View):
             for order in orders
         ]
         return JsonResponse({"orders": orders_data})
-

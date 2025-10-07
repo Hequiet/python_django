@@ -5,51 +5,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 
 from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
-from rest_framework.viewsets import ModelViewSet
-from rest_framework.filters import SearchFilter, OrderingFilter
-from django_filters.rest_framework import DjangoFilterBackend
 
 from .forms import FileFieldForm
 from shopapp.models import Product, Order, ProductImage
-from .serializers import ProductSerializer, OrderSerializer
-
-
-class ProductViewSet(ModelViewSet):
-    queryset = Product.objects.all()
-    serializer_class = ProductSerializer
-    filter_backends = (SearchFilter,
-                       DjangoFilterBackend,
-                       OrderingFilter,)
-    search_fields = ('name', 'description')
-    filterset_fields = [
-        "name",
-        "description",
-        "price",
-        "discount",
-        "archived"
-    ]
-    ordering_fields = ['name',
-                       'description',
-                       'price',
-                       'discount',
-                       ]
-
-
-class OrderViewSet(ModelViewSet):
-    queryset = Order.objects.all()
-    serializer_class = OrderSerializer
-    filter_backends = (SearchFilter,
-                       DjangoFilterBackend,
-                       OrderingFilter,
-                       )
-    search_fields = ("delivery_address", "promocode")
-    filterset_fields = [
-        "delivery_address",
-        "promocode",
-        "created_at",
-        "user_id",
-    ]
-    ordering_fields = ['user_id', 'created_at', ]
 
 
 class ShopIndexView(View):

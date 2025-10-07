@@ -8,6 +8,12 @@ def product_preview_directory_path(instance: "Product", filename: str) -> str:
     )
 
 class Product(models.Model):
+    """
+    Модель Product представляет товар,
+    который можно продавать в интернет магазине
+
+    Заказы тут: :model:`shopapp.Order`
+    """
     name = models.CharField(max_length=100, verbose_name=_("Product name"))
     description = models.TextField(null=False, blank=True, verbose_name=_("Product description"))
     price = models.DecimalField(default=0, max_digits=8, decimal_places=2, verbose_name=_("Product price"))

@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 
-from django.conf.global_settings import LOGIN_REDIRECT_URL, MEDIA_URL, LOCALE_PATHS
+from django.conf.global_settings import LOGIN_REDIRECT_URL, MEDIA_URL, LOCALE_PATHS, LOGGING
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 
@@ -50,7 +50,8 @@ INSTALLED_APPS = [
     "shopapp.apps.ShopappConfig",
     "requestdataapp.apps.RequestdataappConfig",
     "myauth.apps.MyauthConfig",
-    "myapiapp.apps.MyapiappConfig"
+    "myapiapp.apps.MyapiappConfig",
+    "blogapp.apps.BlogappConfig",
 ]
 
 MIDDLEWARE = [
@@ -155,6 +156,27 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_REDIRECT_URL = reverse_lazy('myauth:about-me')
 LOGIN_URL = reverse_lazy('myauth:login')
 
+LOGGING = {
+    "version": 1,
+    "filters": {
+      "require_debug_true": {
+          "()": "django.utils.log.RequireDebugTrue",
+      },
+    },
+    "handlers": {
+        "console": {
+            "level": "DEBUG",
+            "filters": ["require_debug_true"],
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "django.db.backends": {
+            "level": "DEBUG",
+            "handlers": ["console"],
+        },
+    },
+}
 
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASSES": "rest_framework.pagination.PageNumberPagination",

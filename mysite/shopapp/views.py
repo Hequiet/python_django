@@ -1,3 +1,5 @@
+import logging
+
 from django.http import HttpResponseRedirect, JsonResponse
 from django.shortcuts import render, reverse
 from django.urls import reverse_lazy
@@ -9,6 +11,7 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from .forms import FileFieldForm
 from shopapp.models import Product, Order, ProductImage
 
+log = logging.getLogger(__name__)
 
 class ShopIndexView(View):
     def get(self, request):
@@ -23,6 +26,8 @@ class ShopIndexView(View):
             'products': products,
             'items': 1,
         }
+        log.debug("Product for shop index: %s", products)
+        log.info("Rendering shop index")
         return render(request, 'shopapp/shop-index.html', context=context)
 
 

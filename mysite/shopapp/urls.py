@@ -13,6 +13,7 @@ from .views import (ShopIndexView,
                     OrderDeleteView,
                     ProductsDataExportView,
                     OrdersDataExportView,
+                    LatestProductsFeed,
                     )
 
 from .api import ProductViewSet, OrderViewSet
@@ -37,5 +38,6 @@ urlpatterns = [
     path('orders/<int:pk>/delete', OrderDeleteView.as_view(), name="order_delete"),
     path('orders/create/', OrderCreateView.as_view(), name="order_create"),
     path('order/export/', OrdersDataExportView.as_view(), name="orders_export"),
+    path('products/latest/feed/', LatestProductsFeed(), name="latest_products_feed"),
 
 ]

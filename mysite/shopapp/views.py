@@ -1,5 +1,6 @@
 import logging
 
+from django.contrib.gis.feeds import Feed
 from django.http import HttpResponseRedirect, JsonResponse
 from django.shortcuts import render, reverse
 from django.urls import reverse_lazy
@@ -29,6 +30,7 @@ class ShopIndexView(View):
         log.debug("Product for shop index: %s", products)
         log.info("Rendering shop index")
         return render(request, 'shopapp/shop-index.html', context=context)
+
 
 
 class ProductListView(ListView):
@@ -157,3 +159,21 @@ class OrdersDataExportView(UserPassesTestMixin, View):
             for order in orders
         ]
         return JsonResponse({"orders": orders_data})
+
+
+class LatestProductsFeed(Feed):
+    title = 'Products name(latest)'
+    description = 'The appearance of new products'
+    link = reverse_lazy('shopapp:product_list')
+
+    def items(self):
+        return (Product.objects.
+                filter(archived=False).
+                order_by("-pk"))
+
+    def item_title(self, item: Product):
+        return item.name
+
+
+    def item_description(self, item: Product):
+        return item.description

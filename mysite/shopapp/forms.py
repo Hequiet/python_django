@@ -25,3 +25,8 @@ class FileFieldForm(forms.ModelForm):
         model = Product
         fields = ['name', 'description', 'price', 'discount', 'archived']
     file_field = MultipleFileField()
+
+
+class CSVImportForm(forms.Form):
+    csv_file = forms.FileField()
+

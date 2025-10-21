@@ -123,8 +123,9 @@ class OrderAdmin(admin.ModelAdmin):
             context = {"form": form}
             return render(request, 'admin/csv_form.html', context, status=400)
         save_csv_orders(
+            request,
             file=form.files["csv_file"].file,
-            encoding=request.encoding,
+
         )
         self.message_user(request, "Data from CSV was imported")
         return redirect("..")

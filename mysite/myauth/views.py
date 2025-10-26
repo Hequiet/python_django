@@ -1,5 +1,6 @@
 from itertools import product
 
+from random import random
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
@@ -10,6 +11,7 @@ from django.contrib.auth import authenticate, login
 from django.urls import reverse, reverse_lazy
 from django.views.generic import View, TemplateView, CreateView, UpdateView, ListView
 from django.utils.translation import gettext_lazy as _,ngettext
+from django.views.decorators.cache import cache_page
 
 from .forms import UserAndProfileForm
 from .models import Profile
@@ -81,9 +83,10 @@ def set_cookie_view(request: HttpRequest) -> HttpResponse:
     return response
 
 
+@cache_page(10)
 def get_cookie_view(request: HttpRequest) -> HttpResponse:
     value = request.COOKIES.get("fizz", "default value")
-    return HttpResponse(f'Cookie value:{value}')
+    return HttpResponse(f'Cookie value:{value} + {random()}')
 
 
 def set_session_view(request: HttpRequest) -> HttpResponse:

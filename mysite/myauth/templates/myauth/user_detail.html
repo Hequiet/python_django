@@ -26,6 +26,7 @@
         {% if request.user.is_staff %}
             <li><a href="{% url 'myauth:profile_update_other' pk=user.pk %}">Редактировать профиль</a></li>
         {% endif %}
+        <a href="{% url "shopapp:users_orders" user_id=user.pk %}">Показать заказы пользователя</a>
         <br>
         <a href="{% url "myauth:user_list" %}">Вернуться к списку</a>
     </div>

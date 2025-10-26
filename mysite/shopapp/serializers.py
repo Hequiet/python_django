@@ -28,3 +28,14 @@ class OrderSerializer(serializers.ModelSerializer):
             "user_id",
             "receipt",
         ]
+
+
+def serialize_user_orders(orders):
+    return [
+        {"pk": order.pk,
+         "delivery_address": order.delivery_address,
+         "promocode": order.promocode,
+         "products": [product.id for product in order.products.all()],
+         }
+        for order in orders
+    ]

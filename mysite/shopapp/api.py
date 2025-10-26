@@ -6,6 +6,7 @@
 from csv import DictWriter
 
 from django.http import HttpResponse
+from django.views.decorators.cache import cache_page
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.parsers import MultiPartParser
@@ -13,6 +14,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import action
 from rest_framework.request import Request
+from django.utils.decorators import method_decorator
 
 from shopapp.common import save_csv_products
 from shopapp.models import Product, Order
@@ -53,6 +55,14 @@ class ProductViewSet(ModelViewSet):
             200: ProductSerializer,
             404: OpenApiResponse(description='Empty response, product by ID not found')}
     )
+
+
+    @method_decorator(cache_page(60 * 3))
+    def list(self, *args, **kwargs):
+        # print("hello product list")
+        return super().list(*args, **kwargs)
+
+
     def retrieve(self, *args, **kwargs):
         return super().retrieve(*args, **kwargs)
 

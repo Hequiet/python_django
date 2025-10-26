@@ -1,20 +1,28 @@
 import logging
 
+from django.contrib.auth import get_user_model
 from django.contrib.gis.feeds import Feed
 from django.http import HttpResponseRedirect, JsonResponse
-from django.shortcuts import render, reverse
+from django.shortcuts import render, reverse, get_object_or_404
 from django.urls import reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin
-
+from django.utils.decorators import method_decorator
+from django.core.cache import cache
 from django.views import View
+from django.views.decorators.cache import cache_page
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from .forms import FileFieldForm
 from shopapp.models import Product, Order, ProductImage
+from .serializers import serialize_user_orders
 
 log = logging.getLogger(__name__)
 
+User = get_user_model()
+
+
 class ShopIndexView(View):
+    # @method_decorator(cache_page(60 * 3))
     def get(self, request):
         links_list = [
             {'url': 'products/', 'name': 'Список продуктов'},
@@ -27,10 +35,10 @@ class ShopIndexView(View):
             'products': products,
             'items': 1,
         }
+        print("shop index context", context)
         log.debug("Product for shop index: %s", products)
         log.info("Rendering shop index")
         return render(request, 'shopapp/shop-index.html', context=context)
-
 
 
 class ProductListView(ListView):
@@ -94,17 +102,21 @@ class ProductDetailView(DetailView):
 
 class ProductsDataExportView(View):
     def get(self, request) -> JsonResponse:
-        products = Product.objects.order_by("pk").all()
-        products_data = [
-            {
-                "pk": product.pk,
-                "name": product.name,
-                "price": product.price,
-                "archived": product.archived,
+        cache_key = "products_data_export"
+        products_data = cache.get(cache_key)
+        if products_data is None:
+            products = Product.objects.order_by("pk").all()
+            products_data = [
+                {
+                    "pk": product.pk,
+                    "name": product.name,
+                    "price": product.price,
+                    "archived": product.archived,
 
-            }
-            for product in products
-        ]
+                }
+                for product in products
+            ]
+            cache.set(cache_key, products_data, timeout=300)
         return JsonResponse({"products": products_data})
 
 
@@ -174,6 +186,45 @@ class LatestProductsFeed(Feed):
     def item_title(self, item: Product):
         return item.name
 
-
     def item_description(self, item: Product):
         return item.description
+
+
+class UserOrdersListView(LoginRequiredMixin, ListView):
+    template_name = 'shopapp/user_orders.html'
+    model = Order
+    context_object_name = 'orders'
+
+    def get_queryset(self):
+        user_id = self.kwargs["user_id"]
+        self.owner = get_object_or_404(User, id=user_id)
+        return Order.objects.filter(user_id=self.owner).order_by("-created_at")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["owner"] = self.owner
+        context["user"] = self.request.user.id
+        return context
+
+
+class UserOrderExportView(LoginRequiredMixin, View):
+    model = Order
+
+    def get(self, request, *args, **kwargs) -> JsonResponse:
+        user_id = self.kwargs["user_id"]
+        cache_key = "user_orders_export_{}".format(user_id)
+        orders_data = cache.get(cache_key)
+        print(f"Test data {orders_data}")
+        if orders_data is not None:
+            return JsonResponse({"orders": orders_data})
+
+        owner = get_object_or_404(User, id=user_id)
+        orders = Order.objects.filter(user_id=owner).order_by("pk")
+        serialized_orders = serialize_user_orders(orders)
+        orders_data = {
+            "user_id": user_id,
+            "user name": owner.username,
+            "orders": serialized_orders,
+        }
+        cache.set(cache_key, orders_data, timeout=300)
+        return JsonResponse({"orders": orders_data})
